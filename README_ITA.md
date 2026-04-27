@@ -1,7 +1,7 @@
 **Contesto iniziale e obiettivo**
 
-Ho iniziato il lavoro a inizio marzo 2026 con un obiettivo chiaro: trasformare l’idea di Moonlit Tales Scribe in un’app desktop localfirst per scrittura lunga, sicura, offline, con frontend Angular/Electron e backend Python/FastAPI, usando il filesystem come unica sorgente di verità e file JSON come formato di persistenza.refactoring\_devlog-4.docx+2\
-Prima di scrivere codice ho fatto un brainstorming pesante con l’AI per definire l’architettura: struttura delle cartelle, formato dei file, flusso dei progetti, dei capitoli e delle schede, requisiti di integrità del dato, e il ruolo futuro dell’AI locale (Llama) come supporto ondemand, non sempre acceso.README.md+2
+Ho iniziato il lavoro a inizio marzo 2026 con un obiettivo chiaro: trasformare l’idea di Moonlit Tales Scribe in un’app desktop localfirst per scrittura lunga, sicura, offline, con frontend Angular/Electron e backend Python/FastAPI, usando il filesystem come unica sorgente di verità e file JSON come formato di persistenza.
+Prima di scrivere codice ho fatto un brainstorming pesante con l’AI per definire l’architettura: struttura delle cartelle, formato dei file, flusso dei progetti, dei capitoli e delle schede, requisiti di integrità del dato, e il ruolo futuro dell’AI locale (Llama) come supporto ondemand, non sempre acceso.
 
 -----
 **Prototipo 0.1 – 0.3.6: primi endpoint e Import DOCX**
@@ -19,36 +19,36 @@ L’idea era semplice: se un file esiste sul disco, esiste nel sistema; se non e
 Nel blocco 0.1–0.3.x volevo costruire:
 
 - un backend che non facesse perdere capitoli, con scrittura atomica e rotazione di backup.DevLog-3.docx+1
-- un sistema di import “smart” da un unico DOCX a tanti capitoli separati in formato TipTap/ProseMirror JSON.DevLog-3.docx+1
+- un sistema di import “smart” da un unico DOCX a tanti capitoli separati in formato TipTap/ProseMirror JSON.
 - un primo set di endpoint async che non bloccassero il frontend.
 
 **Persistenza, scrittura atomica e backup**
 
-Per evitare la perdita di dati ho progettato da subito una scrittura su file temporaneo, con sostituzione dell’originale solo a scrittura completata, e una rotazione dei backup con schema semplice a tre copie per capitolo/progetto.refactoring\_devlog-4.docx+1\
-L’idea era avere sempre almeno tre versioni recenti recuperabili, senza lasciare solo l’ultima scrittura, e ridurre al minimo il rischio di file troncati in caso di crash.refactoring\_devlog-4.docx+1
+Per evitare la perdita di dati ho progettato da subito una scrittura su file temporaneo, con sostituzione dell’originale solo a scrittura completata, e una rotazione dei backup con schema semplice a tre copie per capitolo/progetto.
+L’idea era avere sempre almeno tre versioni recenti recuperabili, senza lasciare solo l’ultima scrittura, e ridurre al minimo il rischio di file troncati in caso di crash.
 
 **Scelta dell’editor e modello ProseMirror**
 
-Sul lato contenuto ho scelto TipTap come editor, quindi il formato di lavoro interno è stato fin da subito il JSON ProseMirror.devlog\_scribe\_rework\_2026\_updated-2.docx+1\
-Questo mi ha imposto di modellare il documento come albero di nodi (documento, paragrafi, heading, testo, marks, ecc.) e di ragionare in termini di nodi, marks e contenuti annidati già nella fase di import DOCX.devlog\_scribe\_rework\_2026\_updated-2.docx+1
+Sul lato contenuto ho scelto TipTap come editor, quindi il formato di lavoro interno è stato fin da subito il JSON ProseMirror.
+Questo mi ha imposto di modellare il documento come albero di nodi (documento, paragrafi, heading, testo, marks, ecc.) e di ragionare in termini di nodi, marks e contenuti annidati già nella fase di import DOCX.
 
 **Import DOCX – progettazione mia, codice AIdriven**
 
-La parte più complessa del prototipo è stata l’import DOCX, progettata da me e implementata in codice principalmente dall’AI per ragioni di precisione, non di logica.DevLog-3.docx+1
+La parte più complessa del prototipo è stata l’import DOCX, progettata da me e implementata in codice principalmente dall’AI per ragioni di precisione, non di logica.
 
 Ho impostato così:
 
-- Ho studiato lo schema ProseMirror e deciso di rappresentarlo con modelli Pydantic, scomponendo il documento in singoli componenti (nodi principali, text node, marks, ecc.).devlog\_scribe\_rework\_2026\_updated-2.docx+1
+- Ho studiato lo schema ProseMirror e deciso di rappresentarlo con modelli Pydantic, scomponendo il documento in singoli componenti (nodi principali, text node, marks, ecc.)
 - Ho analizzato la struttura XML del DOCX e i tag usati dalla libreria pythondocx, definendo il flusso di parsing “bottomup”: prima marks e stile, poi testo, poi paragrafi, poi contenuto del capitolo, fino al documento.
 - Ho scelto di usare i titoli Heading 1 come separatori dei capitoli: quando il parser incontrava un nuovo Heading 1, chiudeva il capitolo corrente e ne apriva uno nuovo.
 
 A quel punto ho fatto scrivere all’AI il codice vero e proprio, perché:
 
 - era più rapida e meticolosa nel mantenere la corretta indentazione e nel seguire alla lettera il flusso che avevo definito,
-- conosceva a memoria i tag XML e le API della libreria DOCX, mentre io avrei perso molto tempo a rincorrere i dettagli.devlog\_scribe\_rework\_2026\_updated-2.docx+1
+- conosceva a memoria i tag XML e le API della libreria DOCX, mentre io avrei perso molto tempo a rincorrere i dettagli.
 
 La logica però l’ho dettata io: come costruire il JSON ProseMirror in modo bottomup, come combinare marks e nodi padre, quando salvare un capitolo e quando iniziarne un altro, e perché farlo così.
-Una volta ottenuto il codice, l’ho testato, ritestato e rifinito a mano, correggendo i dettagli fino ad avere un import coerente con il modello TipTap.devlog\_scribe\_rework\_2026\_updated-2.docx+1
+Una volta ottenuto il codice, l’ho testato, ritestato e rifinito a mano, correggendo i dettagli fino ad avere un import coerente con il modello TipTap.
 
 **Gestione bug e ruolo dell’AI**
 
@@ -57,7 +57,7 @@ Il bug fixing, già in questa fase, l’ho sempre gestito io con backtracing man
 - leggo il log (se è troppo lungo lo faccio sintetizzare dall’AI),
 - risalgo la catena di chiamate dalla prima funzione che riceve la richiesta fino al punto esatto in cui nasce l’errore,
 - una volta identificata la riga da cambiare, posso occasionalmente far scrivere all’AI la versione “corretta” se sono molto stanco e il fix è un’operazione ripetitiva (tipo sostituire un’eccezione generica o aggiungere un controllo in un if),
-- in quel caso copioincollo consapevolmente, come si farebbe con un robot chirurgico che esegue l’azione precisa decisa dal chirurgo.devlog\_scribe\_rework\_2026\_updated-2.docx+1
+- in quel caso copioincollo consapevolmente, come si farebbe con un robot chirurgico che esegue l’azione precisa decisa dal chirurgo.
 
 L’AI qui è uno strumento di precisione: non decide il design, esegue compiti delicati e ripetitivi seguendo le mie istruzioni.
 
@@ -75,28 +75,28 @@ Arrivato intorno alla 0.3.6 avevo:
 Per il CI/CD mi sono appoggiato all’AI come se fosse un senior:
 
 - sapevo che avrei potuto provare a configurarlo da solo, ma il rischio era avere pipeline che sembravano funzionare e in realtà non testavano nulla,
-- ho preferito far generare all’AI la configurazione di GitHub Actions e del semantic versioning, per avere una base funzionante e verificata.scoring-scribe-5.txt+1
+- ho preferito far generare all’AI la configurazione di GitHub Actions e del semantic versioning, per avere una base funzionante e verificata.
 
-Da quel momento ho adottato una regola: push solo dopo che l’ultima funzionalità aveva i suoi test specifici, e merge sul main solo dopo il passaggio del CI; i commit di tipo fix o chore arrivano solo dopo aver scritto test che coprono il comportamento corretto.scoring-scribe-5.txt+2
+Da quel momento ho adottato una regola: push solo dopo che l’ultima funzionalità aveva i suoi test specifici, e merge sul main solo dopo il passaggio del CI; i commit di tipo fix o chore arrivano solo dopo aver scritto test che coprono il comportamento corretto.
 
 -----
 **Primo refactoring 0.4 – 0.4.6: Single Responsibility e Adapter/Dispatcher**
 
 **Motivazione del refactoring**
 
-Quando il backend è diventato abbastanza grande (verso 0.3.6) mi sono accorto che la base era troppo traballante per pensare di integrare l’AI nel prodotto in modo serio.devlog\_scribe\_rework\_2026\_updated-2.docx+1\
-C’erano troppe funzioni grosse, troppe eccezioni generiche e una qualità del codice che non mi dava fiducia sul medio periodo.scoring-scribe-5.txt+1
+Quando il backend è diventato abbastanza grande (verso 0.3.6) mi sono accorto che la base era troppo traballante per pensare di integrare l’AI nel prodotto in modo serio.
+C’erano troppe funzioni grosse, troppe eccezioni generiche e una qualità del codice che non mi dava fiducia sul medio periodo.
 
 Ho deciso quindi di fare un primo refactoring “interno” senza stravolgere completamente l’architettura:
 
 - ridurre la complessità delle funzioni,
 - migliorare Single Responsibility,
-- centralizzare la gestione delle richieste API.refactoring\_devlog-4.docx+1
+- centralizzare la gestione delle richieste API.
 
 **Split per Single Responsibility**
 
 Nella fase 0.4–0.4.6 ho preso le funzioni più grandi e le ho esplose in unità più piccole, ognuna con una responsabilità chiara.
-Questa operazione ha migliorato leggibilità e manutenzione, ma non toccava ancora il modo in cui il backend esponeva le API al frontend.devlog\_scribe\_rework\_2026\_updated-2.docx+1
+Questa operazione ha migliorato leggibilità e manutenzione, ma non toccava ancora il modo in cui il backend esponeva le API al frontend.
 
 **Endpoint singolo e adapter/dispatcher**
 
@@ -116,24 +116,23 @@ A 0.4.6 la situazione era questa:
 - l’espansione delle operazioni era buona (bastava aggiornare le mappe),
 - ma la manutenibilità a lungo termine era ancora bassa, perché l’endpoint singolo e il dispatcher diventavano un punto di accoppiamento forte e di complessità nascosta.devlog\_scribe\_rework\_2026\_updated-2.docx+1
 
-Col senno di poi, l’adapter/dispatcher è stata una buona idea per togliere if/else e testare il mio modo di orchestrare le azioni, ma non era una soluzione scalabile: col tempo l’astrazione si è consumata e ha iniziato a ostacolare l’evoluzione, diventando più un residuo tecnico che un vantaggio architetturale.refactoring\_devlog-4.docx+1
+Col senno di poi, l’adapter/dispatcher è stata una buona idea per togliere if/else e testare il mio modo di orchestrare le azioni, ma non era una soluzione scalabile: col tempo l’astrazione si è consumata e ha iniziato a ostacolare l’evoluzione, diventando più un residuo tecnico che un vantaggio architetturale.
 
 **Frontend: ingresso di Angular / Electron**
 
 In parallelo, nella 0.4.x ho iniziato a lavorare seriamente sulla parte frontend con Angular e Electron:
 
 - Angular per avere un framework strutturato, completo e opinato, simile a FastAPI dal lato frontend (piuttosto che comporre manualmente stack React + mille librerie).refactoring\_devlog-4.docx+1
-- Electron per impacchettare il frontend in un’app desktop, mantenendo l’approccio localfirst.refactoring\_devlog-4.docx+1
+- Electron per impacchettare il frontend in un’app desktop, mantenendo l’approccio localfirst.
 
 Ho impostato uno stato reattivo basato su RxJS (Observable, BehaviorSubject) e, dove possibile, Signals, per avere una UI pushbased che reagisce ai cambiamenti invece di pilotare tutto in modo imperativo.refactoring\_devlog-4.docx+1\
-In questa fase non c’era ancora autosave, ma già la direzione era chiara: in futuro salvataggio con debounce o timer, senza bloccare l’utente e senza saturare il disco.refactoring\_devlog-4.docx+1
+In questa fase non c’era ancora autosave, ma già la direzione era chiara: in futuro salvataggio con debounce o timer, senza bloccare l’utente e senza saturare il disco.
 
 **Blocco sull’AI feature e decisione del refactoring totale**
 
-Arrivato a 0.4.6, con backend e frontend funzionanti e una buona batteria di integration test, mi sono fermato di nuovo davanti all’idea di integrare l’AI come feature utente.devlog\_scribe\_rework\_2026\_updated-2.docx+1\
-Guardando il codice, ho visto troppo spaghetti code residuo, troppe eccezioni standard, troppo coupling in adapter/dispatcher e poca manutenibilità per aggiungere una componente complessa come l’AI in sicurezza.devlog\_scribe\_rework\_2026\_updated-2.docx+1
-
-A quel punto ho deciso per un refactoring totale: ho preso il codice 0.4.6 come base “a destra” e ho iniziato sulla sinistra con file vuoti, riscrivendo il backend in modo sistematico.refactoring\_devlog-4.docx+1
+Arrivato a 0.4.6, con backend e frontend funzionanti e una buona batteria di integration test, mi sono fermato di nuovo davanti all’idea di integrare l’AI come feature utente.
+Guardando il codice, ho visto troppo spaghetti code residuo, troppe eccezioni standard, troppo coupling in adapter/dispatcher e poca manutenibilità per aggiungere una componente complessa come l’AI in sicurezza.
+A quel punto ho deciso per un refactoring totale: ho preso il codice 0.4.6 come base “a destra” e ho iniziato sulla sinistra con file vuoti, riscrivendo il backend in modo sistematico.
 
 -----
 **Refactoring totale 0.4.6 → 0.5.0 / 0.5.1 / 0.5.2**
@@ -143,7 +142,7 @@ A quel punto ho deciso per un refactoring totale: ho preso il codice 0.4.6 come 
 Il refactoring l’ho impostato in modo drastico:
 
 - a sinistra file nuovo, vuoto,
-- a destra file vecchio della 0.4.6 come riferimento.refactoring\_devlog-4.docx+1
+- a destra file vecchio della 0.4.6 come riferimento.
 
 Ho riprogettato:
 
@@ -151,24 +150,24 @@ Ho riprogettato:
 - il modo di identificare le risorse,
 - la gestione dei path,
 - la persistenza,
-- la struttura dei manager e dei router FastAPI.refactoring\_devlog-4.docx+1
+- la struttura dei manager e dei router FastAPI.
 
-Le versioni 0.5.0, 0.5.1 e 0.5.2 rappresentano l’introduzione del nuovo backend e tre cicli di fix e rifinitura, partendo dal push successivo alla 0.4.6.DevLog-3.docx+1
+Le versioni 0.5.0, 0.5.1 e 0.5.2 rappresentano l’introduzione del nuovo backend e tre cicli di fix e rifinitura, partendo dal push successivo alla 0.4.6.
 
 **Filesystem come Single Source of Truth**
 
-Ho formalizzato l’idea che il filesystem è la Single Source of Truth (SSoT): niente database di mapping, niente SQL/NoSQL, solo file JSON che descrivono progetti, capitoli e schede.refactoring\_devlog-4.docx+1
+Ho formalizzato l’idea che il filesystem è la Single Source of Truth (SSoT): niente database di mapping, niente SQL/NoSQL, solo file JSON che descrivono progetti, capitoli e schede.
 
 Scelte chiave:
 
-- nessuna tabella intermedia: la lista delle risorse viene generata ondemand da ciò che esiste su disco (es. scandendo cartelle e metadati).devlog\_scribe\_rework\_2026\_updated-2.docx+1
-- se l’utente sposta o rinomina file a mano, è il sistema che si riallinea al disco, non il contrario.refactoring\_devlog-4.docx+1
+- nessuna tabella intermedia: la lista delle risorse viene generata ondemand da ciò che esiste su disco (es. scandendo cartelle e metadati).
+- se l’utente sposta o rinomina file a mano, è il sistema che si riallinea al disco, non il contrario.
 
 Questo elimina il problema dei record fantasma e dei job di riconciliazione tra DB e disco che in un’app desktop sarebbero inevitabili.
 
-**Path assoluto come identità e PathResolver ZeroTrust**
+**Path assoluto come identità e PathResolver Zero Trust**
 
-Per evitare mapping fragili e mantenere REST puro ho deciso che l’identità di una risorsa è il suo path assoluto sul disco, codificato in Base64 URLsafe.devlog\_scribe\_rework\_2026\_updated-2.docx+1
+Per evitare mapping fragili e mantenere REST puro ho deciso che l’identità di una risorsa è il suo path assoluto sul disco, codificato in Base64 URL safe
 
 Ho introdotto una classe PathResolver con responsabilità precise:
 
@@ -183,7 +182,7 @@ Ho applicato una politica di sicurezza ZeroTrust sui percorsi:
 - controllo delle estensioni attese per ogni tipo (.json, .moonlit, ecc.).
 - corsia speciale per percorsi di test (es. pytest, AppData/Local/Temp) per permettere ai test di lavorare su disco reale senza aggirare i guardrail.
 
-Il frontend non compone mai path: tratta gli ID Base64 come chiavi opache e li rimanda al backend, che è l’unico responsabile di sapere dove stanno fisicamente i file.devlog\_scribe\_rework\_2026\_updated-2.docx+1
+Il frontend non compone mai path: tratta gli ID Base64 come chiavi opache e li rimanda al backend, che è l’unico responsabile di sapere dove stanno fisicamente i file.
 
 **Capitolo atomico e metadati leggeri**
 
@@ -196,12 +195,12 @@ Vantaggi:
 
 - performance UI: lavorare su 5k parole è immediato, lavorare su 300k in un unico file blocca qualsiasi editor;
 - integrità: se un file si corrompe, il danno è confinato a un capitolo, non all’intero libro;
-- compatibilità con AI locale: posso passare al modello solo il capitolo rilevante, senza saturare la memoria.devlog\_scribe\_rework\_2026\_updated-2.docx+1
+- compatibilità con AI locale: posso passare al modello solo il capitolo rilevante, senza saturare la memoria.
 
 Per la dashboard ho tenuto i metadati separati dal testo:
 
 - file minuscoli (circa 1KB) che contengono solo statistiche e stato (parole, caratteri, stato, timestamp ultima modifica),
-- caricamento lazy del contenuto completo solo quando l’utente apre effettivamente il capitolo.devlog\_scribe\_rework\_2026\_updated-2.docx+1
+- caricamento lazy del contenuto completo solo quando l’utente apre effettivamente il capitolo.
 
 **Scrittura atomica, DLP e backup intelligenti**
 
@@ -213,14 +212,14 @@ In questa fase ho semplificato e rinforzato la strategia di scrittura atomica:
 
 Ho agganciato a questa logica un sistema DLP:
 
-- dirty checking lato frontend: se il contenuto non è cambiato in modo significativo rispetto all’ultima versione salvata, il frontend non invia la richiesta di salvataggio.devlog\_scribe\_rework\_2026\_updated-2.docx+1
+- dirty checking lato frontend: se il contenuto non è cambiato in modo significativo rispetto all’ultima versione salvata, il frontend non invia la richiesta di salvataggio.
 - guardrail tipo “foglio bianco”: se un file sopra una certa soglia di parole viene improvvisamente svuotato, il sistema blocca il salvataggio per evitare che un bug o una selezione accidentale cancellino il lavoro.
 
 La rotazione di backup l’ho resa più intelligente:
 
 - schema nonno/padre/figlio con tre slot per capitolo o progetto,
 - rotazione solo quando il contenuto è realmente diverso,
-- timer (circa 5 minuti) per evitare di riempire gli slot con copie praticamente identiche create da salvataggi ravvicinati.devlog\_scribe\_rework\_2026\_updated-2.docx+1
+- timer (circa 5 minuti) per evitare di riempire gli slot con copie praticamente identiche create da salvataggi ravvicinati.
 
 **Architettura REST a strati: FastAPI, ScribeManager, ProjectManager**
 
@@ -228,16 +227,16 @@ Nel refactoring ho abbandonato l’idea dell’endpoint singolo con adapter/disp
 
 Strati principali:
 
-- API Layer: router FastAPI distinti per progetti, capitoli e schede (project, chapters, sheets), tutti async def e stateless; ogni endpoint lavora con modelli Pydantic ScribeMinimalRequest e ScribeResponse[T] per standardizzare input e output.devlog\_scribe\_rework\_2026\_updated-2.docx+1
-- Service Layer: ScribeManager come nastro trasportatore tra HTTP e dominio; costruisce una ScribeRequest (model, action, project\_id Base64, payload tipizzato), sceglie l’handler giusto e ritorna sempre una ScribeResponse[T].devlog\_scribe\_rework\_2026\_updated-2.docx+1
-- Domain Layer: ProjectManager come Facade, più registri (ChapterRegistry, SheetsRegistry) ed enum (ModelType, StatusType); qui vivono la logica di business e la coerenza tra dati e filesystem.devlog\_scribe\_rework\_2026\_updated-2.docx+1
-- Infrastructure Layer: PathResolver, ProjectFileSystemNew, Persistence/storage, import DOCX, scrittura atomica e interazione con il disco.refactoring\_devlog-4.docx+1
+- API Layer: router FastAPI distinti per progetti, capitoli e schede (project, chapters, sheets), tutti async def e stateless; ogni endpoint lavora con modelli Pydantic ScribeMinimalRequest e ScribeResponse[T] per standardizzare input e output.
+- Service Layer: ScribeManager come nastro trasportatore tra HTTP e dominio; costruisce una ScribeRequest (model, action, project\_id Base64, payload tipizzato), sceglie l’handler giusto e ritorna sempre una ScribeResponse[T].
+- Domain Layer: ProjectManager come Facade, più registri (ChapterRegistry, SheetsRegistry) ed enum (ModelType, StatusType); qui vivono la logica di business e la coerenza tra dati e filesystem.
+- Infrastructure Layer: PathResolver, ProjectFileSystemNew, Persistence/storage, import DOCX, scrittura atomica e interazione con il disco.
 
 Ho eliminato completamente il vecchio adapter/dispatcher centrale:
 
 - prima centralizzava la traduzione tra endpoint e logica interna,
 - col tempo i service hanno iniziato a “spacchettare” i dati e a passare solo subset di campi, segnale che l’astrazione non stava più reggendo,
-- rimuoverlo e distribuire esplicitamente le responsabilità tra ScribeManager, ProjectManager e PathResolver ha reso il flusso dati più trasparente e testabile.devlog\_scribe\_rework\_2026\_updated-2.docx+1
+- rimuoverlo e distribuire esplicitamente le responsabilità tra ScribeManager, ProjectManager e PathResolver ha reso il flusso dati più trasparente e testabile.
 
 **Async dove serve, sync dove conta**
 
@@ -246,12 +245,12 @@ Ho mantenuto l’uso esteso di async per:
 - import DOCX,
 - creazione di progetti, capitoli e schede,
 - operazioni di lettura e retrieval,
-- scansione dei metadati.refactoring\_devlog-4.docx+1
+- scansione dei metadati.
 
 Ma per il salvataggio ho scelto deliberatamente un tratto finale sincrono sul disco:
 
 - quando l’utente preme “salva”, il contratto deve essere “ho salvato davvero”, non “ho messo in coda il lavoro”;
-- per questo la parte di scrittura su disco è sincrona e protetta da try/raise/return chiari, mentre il frontend blocca le azioni concorrenti durante il salvataggio.devlog\_scribe\_rework\_2026\_updated-2.docx+1
+- per questo la parte di scrittura su disco è sincrona e protetta da try/raise/return chiari, mentre il frontend blocca le azioni concorrenti durante il salvataggio.
 
 È una scelta progettuale consapevole: async come strumento, non come dogma.
 
@@ -260,22 +259,22 @@ Ma per il salvataggio ho scelto deliberatamente un tratto finale sincrono sul di
 Sul frontend, nel refactoring, ho consolidato l’approccio:
 
 - stato esposto come BehaviorSubject/Observable e Signals,
-- RxJS usato per dirty checking (distinctUntilChanged, ecc.) e per ridurre i render inutili.refactoring\_devlog-4.docx+1
+- RxJS usato per dirty checking (distinctUntilChanged, ecc.) e per ridurre i render inutili.
 
 Non ho introdotto WebSocket, perché:
 
-- l’app è offline/localfirst,
+- l’app è offline/local first,
 - non ci sono stream continui reali (niente multiutente o notifiche push da server remoto),
-- tenerli aperti avrebbe aggiunto complessità e overhead senza benefici concreti.devlog\_scribe\_rework\_2026\_updated-2.docx+1
+- tenerli aperti avrebbe aggiunto complessità e overhead senza benefici concreti.
 
-La mancanza di autosave resta un limite consapevole, ma con una direzione già chiara: salvataggi periodici o con debounce dopo inattività, appoggiati alla stessa infrastruttura DLP e di backup già presente.refactoring\_devlog-4.docx+1
+La mancanza di autosave resta un limite consapevole, ma con una direzione già chiara: salvataggi periodici o con debounce dopo inattività, appoggiati alla stessa infrastruttura DLP e di backup già presente.
 
 **Import DOCX rifinito e uso prudente dell’AI**
 
 Nel refactoring ho rivisto e ottimizzato l’import DOCX:
 
 - ho continuato a usare l’AI come “robot di precisione” per porzioni di codice complesse,
-- ma ho basato il bug fixing su backtracing manuale e comprensione reale della codebase.devlog\_scribe\_rework\_2026\_updated-2.docx+1
+- ma ho basato il bug fixing su backtracing manuale e comprensione reale della codebase.
 
 L’AI mi è stata utile soprattutto per:
 
@@ -291,7 +290,7 @@ Non le ho delegato il controllo dell’architettura; ogni modifica si è chiusa 
 Per misurare i miglioramenti ho usato Pylint e altri tool di scoring:
 
 - sul prototipo le analisi Pylint hanno dato un punteggio attorno a 6.04/10, con molti warning e moduli deboli (eccezioni generiche, logging non ottimizzato, import non usati, ecc.).
-- dopo il refactoring 0.5.x il punteggio è salito fino a circa 9.10/10, con una run intermedia intorno a 8.89/10.scoring-scribe-5.txt+1
+- dopo il refactoring 0.5.x il punteggio è salito fino a circa 9.10/10, con una run intermedia intorno a 8.89/10.
 
 Restano warning e punti da migliorare, fra cui:
 
@@ -300,15 +299,15 @@ Restano warning e punti da migliorare, fra cui:
 - type hinting perfezionabile,
 - residui di import ciclici e alcune parti ancora meno solide di altre.
 
-Per essere la prima volta che affrontavo un backend di questo tipo e l’uso sistematico di Pylint, questi punteggi li ho ottenuti da solo, senza esperienza precedente su codebase strutturate in Python.scoring-scribe-5.txt+1
+Per essere la prima volta che affrontavo un backend di questo tipo e l’uso sistematico di Pylint, questi punteggi li ho ottenuti da solo, senza esperienza precedente su codebase strutturate in Python.
 
 Sul fronte test ho:
 
-- test unitari sui handler del service layer (ScribeManager): usando unittest.mock, MagicMock e AsyncMock verifico che una ScribeRequest chiami il metodo giusto di ProjectManager con i parametri corretti.refactoring\_devlog-4.docx+1
-- test API con httpx.AsyncClient e ASGITransport: faccio richieste reali ai router FastAPI (/api/project, /api/chapters, /api/sheets), con override delle dipendenze (get\_manager) per controllare invocazioni e formato delle response (status, message, payload).devlog\_scribe\_rework\_2026\_updated-2.docx+1
+- test unitari sui handler del service layer (ScribeManager): usando unittest.mock, MagicMock e AsyncMock verifico che una ScribeRequest chiami il metodo giusto di ProjectManager con i parametri corretti.
+- test API con httpx.AsyncClient e ASGITransport: faccio richieste reali ai router FastAPI (/api/project, /api/chapters, /api/sheets), con override delle dipendenze (get\_manager) per controllare invocazioni e formato delle response (status, message, payload).
 - test di integrazione su disco usando tmp\_path: creo progetti reali, verifico che i file .moonlit e .json vengano creati e aggiornati, che i registry riflettano lo stato reale e che i path proibiti vengano correttamente bloccati, anche nei flussi di import DOCX.
 
-La copertura non è ancora totale, e alcuni test sono più unit che realmente endtoend, ma questo è un limite che riconosco esplicitamente e che considero un passo successivo naturale, soprattutto sui flussi path/Base64/manager.devlog\_scribe\_rework\_2026\_updated-2.docx+1\
+La copertura non è ancora totale, e alcuni test sono più unit che realmente endtoend, ma questo è un limite che riconosco esplicitamente e che considero un passo successivo naturale, soprattutto sui flussi path/Base64/manager.
 \
 Questo devlog non è una lista di competenze, ma il tracciato di come ho progettato, scritto, rotto e rifattorizzato Moonlit Tales Scribe, dal prototipo 0.1 al backend 0.5.2.\
 Da qui in poi ogni passo successivo – autosave, AI integrata, UI più profonda – si appoggia su questa base concreta: filesystem come contratto, API tipizzate, test automatici e misure oggettive sulla qualità del codice.
